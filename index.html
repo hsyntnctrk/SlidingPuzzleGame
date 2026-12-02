@@ -60,10 +60,32 @@ input[type=range]{padding:0;border:0;width:140px;vertical-align:middle}
 #ph{margin:6px 0;color:var(--muted)}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.pc{transition:none}}
+#inst{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#inst[hidden]{display:none}
+#inst span{flex:1;font-size:14px}
+#inst .x{padding:6px 10px;background:transparent;border:0;color:var(--muted)}
+#ios{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+#ios[hidden]{display:none}
+#ios .sh{background:var(--card);color:var(--fg);border-radius:16px;padding:18px;max-width:420px;width:100%;border:1px solid var(--line)}
+#ios h2{font-size:17px;margin:0 0 8px}
+#ios ol{margin:0 0 12px;padding-left:20px}
+#ios li{margin:6px 0}
+#ios .ic{display:inline-block;vertical-align:-4px;width:20px;height:20px}
+#ios .warn{font-size:13px;color:var(--muted);margin:0 0 12px}
 </style>
 </head>
 <body>
 <main>
+<div id="inst" hidden><span>Install Free the Block on your device</span><button class="p" id="inst-btn">Install app</button><button class="x" id="inst-x" aria-label="Dismiss">✕</button></div>
+<div id="ios" hidden><div class="sh" role="dialog" aria-label="Install on iPhone or iPad">
+<h2>Install on iPhone / iPad</h2>
+<ol>
+<li>Tap <b>Open share menu</b> below (or the Share icon <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 11v9h14v-9"/></svg> in Safari).</li>
+<li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+</ol>
+<p class="warn" id="ios-warn" hidden>This looks like an in-app browser (Instagram, Facebook, etc.). Open this page in Safari first, otherwise “Add to Home Screen” won’t appear.</p>
+<div class="row"><button class="p" id="ios-share">Open share menu</button><button id="ios-close">Close</button></div>
+</div></div>
 <h1>Free the Block</h1>
 <p class="sub">Generates always-solvable sliding puzzle levels. Leave the seed empty for a random level, or enter a seed to get the same level every time. The gate is always in the right wall, so rotate your printed mold to match.</p>
 <div class="tabs"><button class="tab on" id="tb1">Levels</button><button class="tab" id="tb2">Solve From Photo</button></div>
@@ -422,6 +444,33 @@ say(si?`Back at step ${si}.`:'Back at the start.')};
 $('lg').innerHTML=[['t',1],['b',INV.b],['s',INV.s],['h2',INV.r2],['h3',INV.r3],['l0',INV.L]].map(([k,n])=>`<span><i style="background:${TY[k].c}"></i>${TY[k].n} ×${n}</span>`).join('');
 if(location.hash.length>1)$('sd').value=decodeURIComponent(location.hash.slice(1));
 newLevel();
+</script>
+<script>
+(function(){
+var bar=document.getElementById('inst'),btn=document.getElementById('inst-btn'),xb=document.getElementById('inst-x');
+var ios=document.getElementById('ios'),sh=document.getElementById('ios-share'),cl=document.getElementById('ios-close'),warn=document.getElementById('ios-warn');
+var ua=navigator.userAgent,dp=null;
+var isIOS=/iPad|iPhone|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var inApp=/Instagram|FBAN|FBAV|Line\/|Snapchat|Twitter|MicroMessenger|GSA\//.test(ua);
+function standalone(){return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true}
+function dismissed(){try{return localStorage.getItem('ftb-inst-x')==='1'}catch(e){return false}}
+function show(){if(!standalone()&&!dismissed())bar.hidden=false}
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;show()});
+window.addEventListener('appinstalled',function(){bar.hidden=true;dp=null});
+if(isIOS)show();
+btn.onclick=function(){
+  if(dp){var d=dp;dp=null;d.prompt();Promise.resolve(d.userChoice).then(function(r){if(r&&r.outcome==='accepted')bar.hidden=true}).catch(function(){});return}
+  if(isIOS){warn.hidden=!inApp;ios.hidden=false}
+};
+xb.onclick=function(){bar.hidden=true;try{localStorage.setItem('ftb-inst-x','1')}catch(e){}};
+cl.onclick=function(){ios.hidden=true};
+ios.onclick=function(e){if(e.target===ios)ios.hidden=true};
+sh.onclick=function(){
+  var url=location.href.split('#')[0];
+  if(navigator.share){navigator.share({title:document.title,url:url}).catch(function(){})}
+  else{sh.textContent='Use the Share icon in Safari'}
+};
+})();
 </script>
 <script>
 if('serviceWorker' in navigator){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
