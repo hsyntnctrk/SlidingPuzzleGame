@@ -20,7 +20,7 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 :root[data-theme="dark"]{--bg:#14171b;--fg:#e8ecf1;--muted:#9aa4b2;--card:#1e232a;--line:#333b46;--frame:#0b0d10;--floor:#262c34;--hl:#fff;--btn:#e8ecf1;--btnfg:#14171b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:620px;margin:0 auto;padding:16px}
+main{max-width:620px;margin:0 auto;padding:16px 16px 56px}
 h1{font-size:22px;margin:4px 0 2px;letter-spacing:-.01em}
 .sub{margin:0 0 12px;color:var(--muted);font-size:14px}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -30,7 +30,7 @@ button.p{background:var(--btn);color:var(--btnfg);border-color:var(--btn)}
 button:disabled{opacity:.4;cursor:default}
 button:focus-visible,select:focus-visible{outline:2px solid var(--door);outline-offset:2px}
 #wrap{display:flex;justify-content:center;overflow-x:auto;padding:14px 0}
-#frame{position:relative;padding:12px;background:var(--frame);border-radius:16px}
+#frame{position:relative;padding:12px;background:var(--frame);border-radius:12px}
 #board{position:relative;touch-action:manipulation}
 .c{position:absolute}
 .fl{background:var(--floor);border:1px solid rgba(128,128,128,.18)}
@@ -42,7 +42,6 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--door);outline-
 #st{font-weight:600}
 #info{min-height:44px;color:var(--muted)}
 .lg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);margin:6px 0}
-.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 details{margin-top:10px}
 pre{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto;font-size:13px}
 .tabs{display:flex;gap:6px;margin:6px 0 10px}
@@ -58,6 +57,13 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:10px;paddi
 .bd{border:2px solid #e5484d;background:rgba(229,72,77,.3);z-index:5;pointer-events:none}
 input[type=range]{padding:0;border:0;width:140px;vertical-align:middle}
 #ph{margin:6px 0;color:var(--muted)}
+.dot{position:absolute;border-radius:50%;background:#e5484d;z-index:2;pointer-events:none}
+.fld{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.seed{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.seed b{font-size:14px}
+.seed code{font:600 15px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.02em;padding:3px 8px;border-radius:8px;background:var(--bg);border:1px solid var(--line);user-select:all}
+.seed button{padding:6px 12px}
+.seed small{flex-basis:100%;color:var(--muted);font-size:12.5px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){.pc{transition:none}}
 #inst{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:8px 0;background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -94,7 +100,7 @@ input[type=range]{padding:0;border:0;width:140px;vertical-align:middle}
 <h1>Free the Block</h1>
 <p class="sub">Generates always-solvable sliding puzzle levels. Leave the seed empty for a random level, or enter a seed to get the same level every time. The gate is always in the right wall, so rotate your printed mold to match.</p>
 <div class="tabs"><button class="tab on" id="tb1">Levels</button><button class="tab" id="tb2">Solve From Photo</button></div>
-<div id="p1"><div class="row"><select id="bs" aria-label="Mold shape"></select><select id="df" aria-label="Difficulty"><option value="0">Very easy</option><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">Very hard</option></select><input id="sd" type="text" placeholder="Seed or code (optional)" style="width:190px" aria-label="Seed" autocomplete="off"><button class="p" id="nw">New level</button></div></div>
+<div id="p1"><div class="row" style="align-items:flex-end"><select id="bs" aria-label="Mold shape"></select><select id="df" aria-label="Difficulty"><option value="0">Very easy</option><option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option><option value="4">Very hard</option></select><label class="fld">Level seed (optional)<input id="sd" type="text" placeholder="Empty = random level" style="width:165px" autocomplete="off"></label><button class="p" id="nw">New level</button></div></div>
 <div id="p2" hidden><div class="card">
 <div class="row"><select id="pm" aria-label="Mold"></select><button class="p" id="pb">Take or choose photo</button><input id="pf" type="file" accept="image/*" hidden></div>
 <p id="ph"></p>
@@ -105,31 +111,32 @@ input[type=range]{padding:0;border:0;width:140px;vertical-align:middle}
 </div></div>
 <div id="wrap"><div id="frame"><div id="board"></div></div></div>
 <div id="st"></div>
+<div class="seed" id="seedrow"><b>Level seed:</b><code id="seedv"></code><button type="button" id="cp">Click to copy</button><small>Paste it into the seed box above to get this exact level again. It also remembers the mold and difficulty.</small></div>
 <div id="info" aria-live="polite"></div>
 <div class="row"><button id="rs">Reset</button><button class="p" id="sv">Solve</button><button id="bk">Back</button><button class="p" id="nx">Next</button></div>
 <div class="lg"><b>Set of 20 blocks:</b><span id="lg" style="display:contents"></span></div>
-<details><summary>Level text (for notes and print layouts)</summary><pre id="ascii"></pre></details>
 </main>
 <script>
 let RNG=Math.random;
-const $=id=>document.getElementById(id),rnd=n=>Math.floor(RNG()*n),pick=a=>a[rnd(a.length)],say=t=>{$('info').textContent=t};
+const reveal=(el,b)=>{try{el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:b||'start'})}catch(_){}},$=id=>document.getElementById(id),rnd=n=>Math.floor(RNG()*n),pick=a=>a[rnd(a.length)],say=t=>{$('info').textContent=t};
 // Seeded generator: same seed + mold + difficulty gives the same level on every device.
 const mulberry=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const hashStr=s=>{let h=2166136261;for(const ch of s)h=Math.imul(h^ch.codePointAt(0),16777619);return h>>>0};
 const DIRS=[[-1,0,'↑'],[1,0,'↓'],[0,-1,'←'],[0,1,'→']],EX={R:[0,1],L:[0,-1],B:[1,0],T:[-1,0]};
+const BLK='#89cff0',STAR='#1d4468';
 const SQ=[[0,0],[0,1],[1,0],[1,1]],mk=(n,c,o)=>({n,c,o});
-const TY={t:mk('Target block','#e5484d',SQ),b:mk('Big square','#f08c3a',SQ),s:mk('Small square','#e9b824',[[0,0]]),
-h2:mk('2-long rectangle','#3f8ae0',[[0,0],[0,1]]),v2:mk('2-long rectangle','#3f8ae0',[[0,0],[1,0]]),
-h3:mk('3-long rectangle','#2fa36b',[[0,0],[0,1],[0,2]]),v3:mk('3-long rectangle','#2fa36b',[[0,0],[1,0],[2,0]]),
-l0:mk('L block','#8e5bd6',[[0,0],[1,0],[1,1]]),l1:mk('L block','#8e5bd6',[[0,0],[0,1],[1,0]]),
-l2:mk('L block','#8e5bd6',[[0,0],[0,1],[1,1]]),l3:mk('L block','#8e5bd6',[[0,1],[1,0],[1,1]])};
+const TY={t:mk('Target block',BLK,SQ),b:mk('Big square',BLK,SQ),s:mk('Small square',BLK,[[0,0]]),
+h2:mk('2-long rectangle',BLK,[[0,0],[0,1]]),v2:mk('2-long rectangle',BLK,[[0,0],[1,0]]),
+h3:mk('3-long rectangle',BLK,[[0,0],[0,1],[0,2]]),v3:mk('3-long rectangle',BLK,[[0,0],[1,0],[2,0]]),
+l0:mk('L block',BLK,[[0,0],[1,0],[1,1]]),l1:mk('L block',BLK,[[0,0],[0,1],[1,0]]),
+l2:mk('L block',BLK,[[0,0],[0,1],[1,1]]),l3:mk('L block',BLK,[[0,1],[1,0],[1,1]])};
 const POOL='s s s h2 v2 h2 v2 h3 v3 l0 l1 l2 l3 l0 l1 l2 l3 b'.split(' ');
 // Physical block set: 1 target + these counts = 20 blocks. No level ever needs more of any type.
 const INV={b:1,s:7,r2:5,r3:2,L:4},GRP=t=>t[0]==='h'||t[0]==='v'?'r'+t[1]:t[0]==='l'?'L':t;
 const rows=(w,h)=>Array(h).fill('.'.repeat(w));
 const BD=[{n:'Classic 4×5',m:rows(4,5)},{n:'Square 5×5',m:rows(5,5)},{n:'Large 6×6',m:rows(6,6)}];
 const baseOf=m=>Int8Array.from(m.join(''),ch=>ch==='.'?-1:-2);
-const lab=i=>LV&&LV.P[i]&&LV.P[i].t!=='t'?String.fromCharCode(i?64+i:90):'★';
+
 
 function ownerOf(P,s,base,W){const ow=base.slice();P.forEach((p,i)=>{const r=(s[i]/W)|0,c=s[i]%W;for(const[a,b]of p.o)ow[(r+a)*W+c+b]=i});return ow}
 function can(P,s,ow,i,d,W,H){const r=(s[i]/W)|0,c=s[i]%W,[dy,dx]=DIRS[d];
@@ -162,13 +169,18 @@ m.forEach((row,r)=>[...row].forEach((ch,c)=>{const d=document.createElement('div
 const g=document.createElement('div');g.className='door';
 const gs={R:[W*cs,dr.r*cs,G,2*cs],L:[-G,dr.r*cs,G,2*cs],B:[dr.c*cs,H*cs,2*cs,G],T:[dr.c*cs,-G,2*cs,G]}[dr.s];
 g.style.cssText=`left:${gs[0]}px;top:${gs[1]}px;width:${gs[2]}px;height:${gs[3]}px`;B.appendChild(g);
+// Red alignment dots, like the ones on the printed mold: 4 corners plus one on each side of the gate.
+const dd=8,dot=(x,y)=>{const o=document.createElement('div');o.className='dot';o.style.cssText=`left:${x-dd/2}px;top:${y-dd/2}px;width:${dd}px;height:${dd}px`;B.appendChild(o)};
+[[-6,-6],[W*cs+6,-6],[-6,H*cs+6],[W*cs+6,H*cs+6]].forEach(q=>dot(q[0],q[1]));
+if(dr.s==='R'||dr.s==='L'){dot(gs[0]+G/2,gs[1]-6);dot(gs[0]+G/2,gs[1]+gs[3]+6)}else{dot(gs[0]-6,gs[1]+G/2);dot(gs[0]+gs[2]+6,gs[1]+G/2)}
 els=P.map((p,i)=>{const e=document.createElement('div');e.className='pc';
  const has=(a,b)=>p.o.some(([x,y])=>x===a&&y===b),q=2;
  p.o.forEach(([a,b],n)=>{const u=has(a-1,b),dn=has(a+1,b),l=has(a,b-1),rt=has(a,b+1),x=document.createElement('div'),rd=v=>v?0:9;
   x.className='c';
   x.style.cssText=`left:${b*cs+(l?0:q)}px;top:${a*cs+(u?0:q)}px;width:${cs-(l?0:q)-(rt?0:q)}px;height:${cs-(u?0:q)-(dn?0:q)}px;background:${TY[p.t].c};border-radius:${rd(u||l)}px ${rd(u||rt)}px ${rd(dn||rt)}px ${rd(dn||l)}px`;
-  if(!n){x.textContent=lab(i);x.style.cssText+=`;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.round(cs*.34)}px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.55)`}
   e.appendChild(x)});
+ if(p.t==='t'){const bw=Math.max(...p.o.map(q=>q[1]))+1,bh=Math.max(...p.o.map(q=>q[0]))+1,sx=document.createElement('div');sx.className='c';
+  sx.style.cssText=`left:0;top:0;width:${bw*cs}px;height:${bh*cs}px;display:flex;align-items:center;justify-content:center;font-size:${Math.round(cs*.95)}px;line-height:1;color:${STAR};pointer-events:none`;sx.textContent='★';e.appendChild(sx)}
  B.appendChild(e);return e});
 place()}
 
@@ -177,20 +189,15 @@ els.forEach((e,i)=>{const r=(cur[i]/W)|0,c=cur[i]%W;e.style.transform=`translate
  e.classList.toggle('sel',i===sel);e.classList.toggle('hl',i===hl)})}
 
 function upd(){const s=LV.steps.length;
-$('st').textContent=`Code ${LV.code} · `+(mode==='sol'?`Solution step ${si} of ${s}`:`Moves: ${moves}`);
+$('st').textContent=mode==='sol'?`Solution step ${si} of ${s}`:`Moves: ${moves}`;
+const ph=LV.code==='PHOTO';$('seedrow').hidden=ph;if(!ph)$('seedv').textContent=LV.code;
 $('nx').disabled=!(mode==='sol'&&si<s);$('bk').disabled=!(mode==='sol'&&si>0)}
 
 function out(){const[dy,dx]=EX[LV.dr.s],r=(cur[0]/LV.W)|0,c=cur[0]%LV.W;
 els[0].style.transform=`translate(${(c+dx*3)*cs}px,${(r+dy*3)*cs}px)`;els[0].style.opacity=0}
 
-function ascii(){const{W,m,P,dr}=LV,ow=ownerOf(P,LV.start,LV.base,W),cnt={};
-P.forEach(p=>{cnt[TY[p.t].n]=(cnt[TY[p.t].n]||0)+1});
-const g=m.map((row,r)=>[...row].map((ch,c)=>{const o=ow[r*W+c];return o===-2?'#':o===-1?'.':o?String.fromCharCode(64+o):'T'}).join(' ')).join('\n');
-const side={R:'right',L:'left',B:'bottom',T:'top'}[dr.s],s0=dr.s==='R'||dr.s==='L'?dr.r:dr.c;
-return g+`\n\nT = target block, # = wall, . = empty\nGate: ${side} edge, ${dr.s==='R'||dr.s==='L'?'rows':'columns'} ${s0+1}–${s0+2}\nBlocks: `+Object.entries(cnt).map(([k,v])=>v+' × '+k).join(', ')+` (${P.length} of 20 blocks)\nSolution: ${LV.steps.length} moves\nCode: ${LV.code}`}
-
-function load(){cur=LV.start;sel=-1;hl=-1;mode='play';si=0;moves=0;build();upd();$('ascii').textContent=ascii();
-say(`${BD[LV.idx].n}. Tap a block, then tap the side it should slide toward (arrow keys work too), or press Solve. Slide the red target block to the green gate.`)}
+function load(){cur=LV.start;sel=-1;hl=-1;mode='play';si=0;moves=0;build();upd();$('cp').textContent='Click to copy';
+say(`${BD[LV.idx].n}. Tap a block, then tap the side it should slide toward (arrow keys work too), or press Solve. Slide the block with the star to the green gate.`)}
 
 function move(i,d){const{W,H,P}=LV,ow=ownerOf(P,cur,LV.base,W);
 if(!can(P,cur,ow,i,d,W,H))return;
@@ -224,6 +231,10 @@ else seed=1+Math.floor(Math.random()*999999);
 if(bi<0)bi=hashStr('m'+seed)%BD.length;
 LV=levelFrom(bi,df,seed);LV.code=`${DL[df]}${LV.idx+1}-${seed}`;load()}
 $('nw').onclick=newLevel;
+$('cp').onclick=async()=>{const t=$('seedv').textContent,b=$('cp');let ok=false;
+try{await navigator.clipboard.writeText(t);ok=true}catch(_){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{ok=document.execCommand('copy')}catch(_2){}a.remove()}
+if(!ok)getSelection().selectAllChildren($('seedv'));
+b.textContent=ok?'Copied ✓':'Press Ctrl+C to copy';clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='Click to copy'},1800)};
 $('sd').addEventListener('keydown',e=>{if(e.key==='Enter')newLevel()});
 /*PURE-START*/
 const MOLD_DIM=[[5,4],[5,5],[6,6]],GATE=[1,1,2],PS=64;
@@ -385,7 +396,7 @@ const k=Math.min(1,1100/Math.max(bmp.width,bmp.height)),sn=document.createElemen
 const x=sn.getContext('2d');x.drawImage(bmp,0,0,sn.width,sn.height);PH.snap=sn;PH.src=x.getImageData(0,0,sn.width,sn.height);
 PH.bi=+$('pm').value;PH.pieces=[];PH.bad=new Set();PH.quad=null;PH.warp=null;showEd();toAlign(true)};
 function cpos(e){const cv=$('pc'),b=cv.getBoundingClientRect();return[(e.clientX-b.left)*cv.width/b.width,(e.clientY-b.top)*cv.height/b.height]}
-function toAlign(guess){PH.stage='align';const cv=$('pc');cv.width=PH.snap.width;cv.height=PH.snap.height;cv.style.touchAction='none';$('pcw').hidden=false;$('pal2').hidden=false;$('pt').hidden=true;$('ped').hidden=true;
+function toAlign(guess){PH.stage='align';const cv=$('pc');cv.width=PH.snap.width;cv.height=PH.snap.height;cv.style.touchAction=matchMedia('(any-pointer:coarse)').matches?'none':'auto';$('pcw').hidden=false;$('pal2').hidden=false;$('pt').hidden=true;$('ped').hidden=true;
 const[W,H]=MOLD_DIM[PH.bi];
 if(guess||!PH.quad){hint('2. Looking for the red markers…');const dq=quadFromDots(findDots(PH.src),W,H);PH.quad=dq?dq.quad:guessQuad(PH.src);PH.dots=!!dq;drawAlign();setTimeout(()=>{PH.quad=dq?refineMulti(PH.src,PH.quad,W,H,.45,[0,.15,.3]):refineQuad(PH.src,PH.quad,W,H,.6);drawAlign();alignHint()},30)}
 else{drawAlign();alignHint()}}
@@ -402,14 +413,15 @@ if(drag>=0){const p=PH.quad[drag],R=cv.width/8,left=p[0]>cv.width/2,ox=left?6:cv
  x.strokeStyle='#e5484d';x.lineWidth=2;x.strokeRect(ox,oy,2*R,2*R);x.beginPath();x.moveTo(ox+R,oy+R-12);x.lineTo(ox+R,oy+R+12);x.moveTo(ox+R-12,oy+R);x.lineTo(ox+R+12,oy+R);x.stroke()}}
 function drawWarp(){const[W,H]=MOLD_DIM[PH.bi],cv=$('pc'),x=cv.getContext('2d');cv.width=W*PS;cv.height=H*PS;cv.style.touchAction='manipulation';x.putImageData(new ImageData(PH.warp.data,PH.warp.width,PH.warp.height),0,0);
 if(PH.stage==='edit'){PH.pieces.forEach(p=>{const r0=(p.a/W)|0,c0=p.a%W,cells=TY[p.t].o.map(([a,b])=>[r0+a,c0+b]),has=(r,c)=>cells.some(q=>q[0]===r&&q[1]===c);
- x.fillStyle=TY[p.t].c+'66';cells.forEach(([r,c])=>x.fillRect(c*PS,r*PS,PS,PS));x.strokeStyle=TY[p.t].c;x.lineWidth=4;
- cells.forEach(([r,c])=>{[[r-1,c,c*PS,r*PS,(c+1)*PS,r*PS],[r+1,c,c*PS,(r+1)*PS,(c+1)*PS,(r+1)*PS],[r,c-1,c*PS,r*PS,c*PS,(r+1)*PS],[r,c+1,(c+1)*PS,r*PS,(c+1)*PS,(r+1)*PS]].forEach(([rr,cc,x0,y0,x1,y1])=>{if(!has(rr,cc)){x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()}})})});
+ x.fillStyle='#2b8fd666';cells.forEach(([r,c])=>x.fillRect(c*PS,r*PS,PS,PS));x.strokeStyle='#2b8fd6';x.lineWidth=4;
+ cells.forEach(([r,c])=>{[[r-1,c,c*PS,r*PS,(c+1)*PS,r*PS],[r+1,c,c*PS,(r+1)*PS,(c+1)*PS,(r+1)*PS],[r,c-1,c*PS,r*PS,c*PS,(r+1)*PS],[r,c+1,(c+1)*PS,r*PS,(c+1)*PS,(r+1)*PS]].forEach(([rr,cc,x0,y0,x1,y1])=>{if(!has(rr,cc)){x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke()}})});
+ if(p.t==='t'){x.save();x.fillStyle='#fff';x.strokeStyle='#1d4468';x.lineWidth=3;x.font=`${PS*1.2}px system-ui,sans-serif`;x.textAlign='center';x.textBaseline='middle';const cy=cells.reduce((a,q)=>a+q[0]+.5,0)/cells.length*PS,cx=cells.reduce((a,q)=>a+q[1]+.5,0)/cells.length*PS;x.strokeText('★',cx,cy);x.fillText('★',cx,cy);x.restore()}});
  PH.bad.forEach(k=>{x.fillStyle='rgba(229,72,77,.45)';x.fillRect((k%W)*PS,((k/W)|0)*PS,PS,PS)})}
 x.strokeStyle='rgba(255,255,255,.45)';x.lineWidth=1;
 for(let i=0;i<=W;i++){x.beginPath();x.moveTo(i*PS,0);x.lineTo(i*PS,H*PS);x.stroke()}for(let j=0;j<=H;j++){x.beginPath();x.moveTo(0,j*PS);x.lineTo(W*PS,j*PS);x.stroke()}}
 function doContinue(){const[W,H]=MOLD_DIM[PH.bi];PH.warp=warpImage(PH.src,PH.quad,W*PS,H*PS);$('pal2').hidden=true;
 const an=analyze(PH.warp,PH.bi,wallFloor(PH.src,PH.quad,W,H),-1),nb=an.blk.filter(Boolean).length;
-if(nb>=.35*W*H&&nb<W*H){PH.an=an;runSeg()}else{PH.stage='floor';drawWarp();hint('3. Tap one EMPTY cell so the app can learn the floor color.')}}
+if(nb>=.35*W*H&&nb<W*H){PH.an=an;runSeg();reveal($('pt'),'nearest')}else{PH.stage='floor';drawWarp();hint('3. Tap one EMPTY cell so the app can learn the floor color.')}}
 function runSeg(){const s=segment(PH.an,PH.sens);PH.pieces=s.pieces;PH.bad=new Set(s.bad);PH.stage='edit';$('pt').hidden=false;$('ped').hidden=true;showEd();
 hint(`4. Found ${PH.pieces.length} blocks.${PH.bad.size?' Red cells could not be recognized: erase them and place the right blocks.':''}${PH.pieces.some(p=>p.t==='t')?'':' Choose the Target tool and tap the target block.'} Compare the colored overlay and the board below with your photo. Blocks wrong or missing? Tap an empty cell on the photo to relearn the floor color, or fix them with the block tools, then press Find solution.`);say('')}
 function floorTap(x,y){const[W,H]=MOLD_DIM[PH.bi],c=Math.floor(x/PS),r=Math.floor(y/PS);if(r<0||c<0||r>=H||c>=W)return;
@@ -433,20 +445,21 @@ const r=await solvePos(L,n=>say(`Searching for a solution… ${n.toLocaleString(
 if(!r){say('No solution found from this position. Check the board against your photo for mistakes, then try again.');return}
 if(!r.steps.length){say('The target block is already at the gate!');return}
 LV=L;LV.path=r.path;LV.steps=r.steps;PH.stage='solved';$('pt').hidden=true;$('pcw').hidden=true;$('ped').hidden=false;
-load();$('sv').disabled=false;$('rs').disabled=false;$('sv').click()};
+load();$('sv').disabled=false;$('rs').disabled=false;$('sv').click();reveal($('wrap'),'start')};
 $('pedit').onclick=()=>{PH.pieces=LV.start.map((a,i)=>({t:LV.P[i].t,a}));PH.bad=new Set();PH.stage='edit';$('pt').hidden=false;$('pcw').hidden=!PH.warp;$('ped').hidden=true;showEd();say('')};
 
 $('rs').onclick=()=>{if(LV)load()};
 $('sv').onclick=()=>{if(!LV)return;load();mode='sol';upd();say(`Solution ready: ${LV.steps.length} moves. Press Next to see each step.`)};
 $('nx').onclick=()=>{if(mode!=='sol'||si>=LV.steps.length)return;
 const s=LV.steps[si];si++;cur=LV.path[s.e];hl=s.i;sel=-1;place();upd();
-say(`${TY[LV.P[s.i].t].n}${s.i?' '+lab(s.i):''}: ${DIRS[s.d][2]} ${s.n} cell${s.n>1?'s':''}`);
+const pv=LV.path[s.e-1],o0=LV.P[s.i].o.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1])[0];
+say(`${TY[LV.P[s.i].t].n} at row ${((pv[s.i]/LV.W)|0)+o0[0]+1}, column ${pv[s.i]%LV.W+o0[1]+1}: ${DIRS[s.d][2]} ${s.n} cell${s.n>1?'s':''}`);
 if(si===LV.steps.length){say('Last step done. The target block slides out through the gate.');setTimeout(out,400)}};
 $('bk').onclick=()=>{if(mode!=='sol'||si<1)return;si--;const s=LV.steps[si-1];cur=si?LV.path[s.e]:LV.path[0];hl=si?s.i:-1;sel=-1;place();upd();
 say(si?`Back at step ${si}.`:'Back at the start.')};
 
 
-$('lg').innerHTML=[['t',1],['b',INV.b],['s',INV.s],['h2',INV.r2],['h3',INV.r3],['l0',INV.L]].map(([k,n])=>`<span><i style="background:${TY[k].c}"></i>${TY[k].n} ×${n}</span>`).join('');
+$('lg').innerHTML=[['t',1],['b',INV.b],['s',INV.s],['h2',INV.r2],['h3',INV.r3],['l0',INV.L]].map(([k,n])=>`<span>${icon(k)}${k==='t'?' ★':''} ${TY[k].n} ×${n}</span>`).join('');
 if(location.hash.length>1)$('sd').value=decodeURIComponent(location.hash.slice(1));
 newLevel();
 </script>
