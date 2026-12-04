@@ -115,15 +115,16 @@ main.wide{max-width:900px}
 <div class="row"><select id="pm" aria-label="Board"></select><button class="p" id="pb">Take or choose photo</button><input id="pf" type="file" accept="image/*" hidden></div>
 <p id="ph"></p>
 <div id="pcw" hidden><canvas id="pc"></canvas><div class="row" id="pal2"><button id="pau">Auto-align</button><button id="prot">Rotate photo</button><button class="p" id="pgo">Continue</button></div><div class="row"><button id="pre">Re-align grid</button></div></div>
-<div id="pt" hidden><div class="pal" id="pal"></div><label style="font-size:13px;color:var(--muted)">Seam sensitivity (re-runs recognition) <input id="ps" type="range" min="50" max="200" value="100"></label>
-<div class="row"><button class="p" id="pfind">Find solution</button><button id="pclr">Clear board</button></div></div>
-<div class="row" id="ped" hidden><button id="pedit">Edit position</button></div>
 </div></div>
 <div id="p3" hidden><div class="card"><p id="mh" style="margin:0 0 8px;color:var(--muted)">Drag a block from the tray onto the board. Tap a block to rotate it. Drag it off the board to take it back. Place exactly one target block (★), then press Find solution.</p>
-<div class="row" id="mt"><select id="mm" aria-label="Board shape"></select><button id="mclr">Clear board</button><button class="p" id="mfind">Find solution</button></div>
-<div class="row" id="med" hidden><button id="medit">Edit layout</button></div></div></div>
+<div class="row" id="mt"><select id="mm" aria-label="Board shape"></select></div></div></div>
 <div id="stage"><div id="wrap"><div id="frame"><div id="board"></div></div></div><div id="tray" hidden></div></div>
 <div id="st"></div>
+<div id="p2b" hidden style="margin:10px 0"><div id="pt" hidden><div class="pal" id="pal"></div><label style="font-size:13px;color:var(--muted)">Seam sensitivity (re-runs recognition) <input id="ps" type="range" min="50" max="200" value="100"></label>
+<div class="row"><button class="p" id="pfind">Find solution</button><button id="pclr">Clear board</button></div></div>
+<div class="row" id="ped" hidden><button id="pedit">Edit position</button></div>
+</div>
+<div id="p3b" hidden style="margin:10px 0"><div class="row" id="mb"><button id="mclr">Clear board</button><button class="p" id="mfind">Find solution</button></div><div class="row" id="med" hidden><button id="medit">Edit layout</button></div></div>
 <div class="seed" id="seedrow"><b>Level seed:</b><code id="seedv"></code><button type="button" id="cp">Click to copy</button><small>Paste it into the seed box above to get this exact level again. It also remembers the board and difficulty.</small></div>
 <div id="info" aria-live="polite"></div>
 <div class="row"><button id="rs">Reset</button><button class="p" id="sv">Solve</button><button id="bk">Back</button><button class="p" id="nx">Next</button></div>
@@ -398,7 +399,7 @@ if(t==='t')PH.pieces=PH.pieces.filter(p=>p.t!=='t');
 o.forEach(([a,b])=>PH.bad.delete((rr+a)*W+cc+b));PH.pieces.push({t,a:rr*W+cc});say('');showEd()}
 function resetPhoto(){PH.stage='idle';PH.pieces=[];PH.bad=new Set();PH.pts=[];PH.an=null;$('pcw').hidden=true;$('pt').hidden=true;$('ped').hidden=true;
 hint('1. Choose your board, then take or choose a top-down photo. Hold the board so the gate is on the right side, and make the board fill most of the photo.');showEd();say('')}
-function tab(n){[1,2,3].forEach(k=>{$('p'+k).hidden=n!==k;$('tb'+k).classList.toggle('on',n===k)});PH.on=n===2?1:0;MN.on=n===3?1:0;document.querySelector('main').classList.toggle('wide',n===3);$('tray').hidden=n!==3||MN.stage!=='edit';
+function tab(n){[1,2,3].forEach(k=>{$('p'+k).hidden=n!==k;$('tb'+k).classList.toggle('on',n===k)});PH.on=n===2?1:0;MN.on=n===3?1:0;document.querySelector('main').classList.toggle('wide',n===3);$('p2b').hidden=n!==2;$('p3b').hidden=n!==3;$('tray').hidden=n!==3||MN.stage!=='edit';
 if(n===1){$('sv').disabled=false;$('rs').disabled=false;if(LV&&(LV.photo||LV.manual))newLevel()}
 else if(n===2){if(!(LV&&LV.photo))resetPhoto()}
 else if(!(LV&&LV.manual))mnShow()}
@@ -469,9 +470,9 @@ const mnType=g=>MN.ori[g]||g,mnUsed=()=>{const u={};MN.pieces.forEach(p=>{const 
 $('mm').innerHTML=BD.map((b,i)=>`<option value="${i}">${b.n}</option>`).join('');
 function mnTray(){const u=mnUsed(),T=$('tray');T.innerHTML='';
 TRAY.forEach(g=>{const t=mnType(g),n=LIM[g]-(u[g]||0),o=TY[t].o,w=Math.max(...o.map(q=>q[1]))+1,h=Math.max(...o.map(q=>q[0]))+1,d=document.createElement('div');d.className='it'+(n>0?'':' z');d.dataset.g=g;
- d.innerHTML=`<div class="bx" style="width:${w*28}px;height:${h*28}px"></div><div class="bb">${n}</div>`+(ROT[t]?'<span class="rt">↻</span>':'');d.firstChild.appendChild(pieceEl(t,28));T.appendChild(d)})}
+ const S={t:2,b:2,s:1,r2:2,r3:3,L:2}[g];d.innerHTML=`<div class="bx" style="width:${S*28}px;height:${S*28}px"></div><div class="bb">${n}</div>`+(ROT[t]?'<span class="rt">↻</span>':'');const pe=pieceEl(t,28);pe.style.left=(S-w)*14+'px';pe.style.top=(S-h)*14+'px';d.firstChild.appendChild(pe);T.appendChild(d)})}
 function mnShow(){MN.stage='edit';LV=mkLV(MN.bi,MN.pieces);LV.manual=1;LV.code='MANUAL';cur=LV.start;sel=-1;hl=-1;mode='play';si=0;moves=0;build();$('board').classList.add('mn');upd();
-$('st').textContent=`Board layout: ${MN.pieces.length} of 20 blocks used`;$('sv').disabled=true;$('rs').disabled=true;$('mt').hidden=false;$('med').hidden=true;$('tray').hidden=false;mnTray();say('')}
+$('st').textContent=`Board layout: ${MN.pieces.length} of 20 blocks used`;$('sv').disabled=true;$('rs').disabled=true;$('mb').hidden=false;$('med').hidden=true;$('tray').hidden=false;mnTray();say('')}
 $('mm').onchange=()=>{MN.bi=+$('mm').value;MN.pieces=[];mnShow()};
 $('mclr').onclick=()=>{MN.pieces=[];mnShow()};
 const mnFits=(t,a,skip)=>{const[W,H]=MOLD_DIM[MN.bi],o=TY[t].o,r=(a/W)|0,c=a%W,ow=Array(W*H).fill(-1);MN.pieces.forEach((p,i)=>{if(i===skip)return;const r0=(p.a/W)|0,c0=p.a%W;TY[p.t].o.forEach(([x,y])=>{ow[(r0+x)*W+c0+y]=i})});
@@ -496,7 +497,7 @@ const L=mkLV(MN.bi,MN.pieces);L.manual=1;L.code='MANUAL';say('Searching for a so
 const r=await solvePos(L,n=>say(`Searching for a solution… ${n.toLocaleString()} positions checked`));
 if(!r){say('No solution found from this layout. Try moving some blocks and search again.');return}
 if(!r.steps.length){say('The target block is already at the gate!');return}
-LV=L;LV.path=r.path;LV.steps=r.steps;MN.stage='solved';$('mt').hidden=true;$('tray').hidden=true;$('med').hidden=false;load();$('board').classList.remove('mn');$('sv').disabled=false;$('rs').disabled=false;$('sv').click();reveal($('wrap'),'start')};
+LV=L;LV.path=r.path;LV.steps=r.steps;MN.stage='solved';$('mb').hidden=true;$('tray').hidden=true;$('med').hidden=false;load();$('board').classList.remove('mn');$('sv').disabled=false;$('rs').disabled=false;$('sv').click();reveal($('wrap'),'start')};
 $('medit').onclick=()=>mnShow();
 
 $('rs').onclick=()=>{if(LV)load()};

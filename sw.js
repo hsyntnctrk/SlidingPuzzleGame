@@ -1,5 +1,5 @@
 // Free the Block PWA service worker. Bump CACHE when you change any file.
-const CACHE = 'ftb-v5';
+const CACHE = 'ftb-v6';
 const FILES = [
   './',
   './index.html',
